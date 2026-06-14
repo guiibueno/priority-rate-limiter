@@ -1,13 +1,13 @@
 package com.guiibueno.priority_rate_limiter.adapter.output
 
-import io.lettuce.core.api.StatefulRedisConnection
+import io.lettuce.core.cluster.api.StatefulRedisClusterConnection
 import org.springframework.core.io.ResourceLoader
 import org.springframework.stereotype.Component
 
 @Component
 class LuaScripts(
     private val resourceLoader: ResourceLoader,
-    private val redisConnection: StatefulRedisConnection<String, String>,
+    private val redisConnection: StatefulRedisClusterConnection<String, String>,
 ) {
     private val scripts: MutableMap<String, String> = mutableMapOf()
     private val folderPrefix = "lua/"

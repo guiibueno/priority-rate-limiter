@@ -9,13 +9,14 @@ import com.guiibueno.priority_rate_limiter.adapter.output.LuaScripts
 import com.guiibueno.priority_rate_limiter.application.ports.output.KeySettingsOutputPort
 import io.lettuce.core.ScriptOutputType
 import io.lettuce.core.api.StatefulRedisConnection
+import io.lettuce.core.cluster.api.StatefulRedisClusterConnection
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
 
 @Service("priorityRateLimit")
 class PriorityRateLimitService(
     private val luaScripts: LuaScripts,
-    private val redisConnection: StatefulRedisConnection<String, String>,
+    private val redisConnection: StatefulRedisClusterConnection<String, String>,
     private val flowSettings: FlowSettingsOutputPort,
     private val keySettingsOutputPort: KeySettingsOutputPort,
 ) : RateLimitPort {

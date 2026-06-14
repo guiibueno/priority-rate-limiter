@@ -2,7 +2,6 @@
 x-redis-node: &redis-node
   image: redis:8
   restart: unless-stopped
-  command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
   volumes:
     - ./redis/redis.conf:/usr/local/etc/redis/redis.conf
   healthcheck:
@@ -15,38 +14,98 @@ services:
   redis-1:
     <<: *redis-node
     container_name: redis-1
+    command:
+      - redis-server
+      - /usr/local/etc/redis/redis.conf
+      - --cluster-announce-ip
+      - 192.168.15.153 # Local network address for Redis Cluster Discovery
+      - --cluster-announce-port
+      - "6379"
+      - --cluster-announce-bus-port
+      - "16379"
     ports:
       - "6379:6379"
+      - "16379:16379"
 
   redis-2:
     <<: *redis-node
     container_name: redis-2
+    command:
+      - redis-server
+      - /usr/local/etc/redis/redis.conf
+      - --cluster-announce-ip
+      - 192.168.15.153 # Local network address for Redis Cluster Discovery
+      - --cluster-announce-port
+      - "7002"
+      - --cluster-announce-bus-port
+      - "17002"
     ports:
       - "7002:6379"
+      - "17002:16379"
 
   redis-3:
     <<: *redis-node
     container_name: redis-3
+    command:
+      - redis-server
+      - /usr/local/etc/redis/redis.conf
+      - --cluster-announce-ip
+      - 192.168.15.153 # Local network address for Redis Cluster Discovery
+      - --cluster-announce-port
+      - "7003"
+      - --cluster-announce-bus-port
+      - "17003"
     ports:
       - "7003:6379"
+      - "17003:16379"
 
   redis-4:
     <<: *redis-node
     container_name: redis-4
+    command:
+      - redis-server
+      - /usr/local/etc/redis/redis.conf
+      - --cluster-announce-ip
+      - 192.168.15.153 # Local network address for Redis Cluster Discovery
+      - --cluster-announce-port
+      - "7004"
+      - --cluster-announce-bus-port
+      - "17004"
     ports:
       - "7004:6379"
+      - "17004:16379"
 
   redis-5:
     <<: *redis-node
     container_name: redis-5
+    command:
+      - redis-server
+      - /usr/local/etc/redis/redis.conf
+      - --cluster-announce-ip
+      - 192.168.15.153 # Local network address for Redis Cluster Discovery
+      - --cluster-announce-port
+      - "7005"
+      - --cluster-announce-bus-port
+      - "17005"
     ports:
       - "7005:6379"
+      - "17005:16379"
 
   redis-6:
     <<: *redis-node
     container_name: redis-6
+    command:
+      - redis-server
+      - /usr/local/etc/redis/redis.conf
+      - --cluster-announce-ip
+      - 192.168.15.153 # Local network address for Redis Cluster Discovery
+      - --cluster-announce-port
+      - "7006"
+      - --cluster-announce-bus-port
+      - "17006"
     ports:
       - "7006:6379"
+      - "17006:16379"
 
   redis-cluster-init:
     image: redis:8
