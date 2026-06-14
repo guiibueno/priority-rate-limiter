@@ -1,18 +1,74 @@
+
+x-redis-node: &redis-node
+  image: redis:8
+  restart: unless-stopped
+  command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+  volumes:
+    - ./redis/redis.conf:/usr/local/etc/redis/redis.conf
+  healthcheck:
+    test: ["CMD", "redis-cli", "ping"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+
 services:
-  redis:
-    image: redis:8
-    container_name: redis
-    restart: unless-stopped
+  redis-1:
+    <<: *redis-node
+    container_name: redis-1
     ports:
       - "6379:6379"
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - ./.data/redis:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+
+  redis-2:
+    <<: *redis-node
+    container_name: redis-2
+    ports:
+      - "7002:6379"
+
+  redis-3:
+    <<: *redis-node
+    container_name: redis-3
+    ports:
+      - "7003:6379"
+
+  redis-4:
+    <<: *redis-node
+    container_name: redis-4
+    ports:
+      - "7004:6379"
+
+  redis-5:
+    <<: *redis-node
+    container_name: redis-5
+    ports:
+      - "7005:6379"
+
+  redis-6:
+    <<: *redis-node
+    container_name: redis-6
+    ports:
+      - "7006:6379"
+
+  redis-cluster-init:
+    image: redis:8
+    depends_on:
+      - redis-1
+      - redis-2
+      - redis-3
+      - redis-4
+      - redis-5
+      - redis-6
+    command: >
+      sh -c "
+      sleep 1 &&
+      echo yes | redis-cli --cluster create
+      redis-1:6379
+      redis-2:6379
+      redis-3:6379
+      redis-4:6379
+      redis-5:6379
+      redis-6:6379
+      --cluster-replicas 1
+      "
 
   redis-insight:
     image: redis/redisinsight:3.4
@@ -20,4 +76,4 @@ services:
     ports:
       - "5540:5540"
     depends_on:
-      - redis
+      - redis-cluster-init

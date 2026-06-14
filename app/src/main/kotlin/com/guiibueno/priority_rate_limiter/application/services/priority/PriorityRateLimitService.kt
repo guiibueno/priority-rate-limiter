@@ -37,14 +37,13 @@ class PriorityRateLimitService(
         }
         val flowsJson = objectMapper.writeValueAsString(flowsPayload)
 
-        val keyPrefix = "rl:${request.key}"
-        val keys = arrayOf("$keyPrefix:global")
+        val keyPrefix = "rl:{${request.key}}"
+        val keys = (listOf("$keyPrefix:global") + flows.map { "$keyPrefix:flow:${it.key}" }).toTypedArray()
 
         val values = arrayOf(
             System.currentTimeMillis().toString(),
             keyCapacity.toString(),
             keyCapacity.toString(),
-            keyPrefix,
             flowsJson,
             request.flow,
         )

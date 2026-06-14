@@ -1,13 +1,15 @@
 -- Priority-aware hierarchical token bucket rate limiter.
 --
--- KEYS[1] = global bucket key (e.g. "rl:{key}:global")
+-- KEYS[1]    = global bucket key (e.g. "rl:{key}:global")
+-- KEYS[2..N] = per-flow bucket keys, in the same order as the flows array in ARGV[4]
+--              (e.g. "rl:{key}:flow:{name}"). All keys must share the same hash tag
+--              so they live on the same Redis Cluster node.
 --
 -- ARGV[1] = now (epoch millis)
 -- ARGV[2] = global bucket capacity (tokens)
 -- ARGV[3] = global bucket refill rate (tokens per second)
--- ARGV[4] = key prefix used to build per-flow bucket keys ("{prefix}:flow:{name}")
--- ARGV[5] = JSON array of flows: [{name, weight, priority, capacity, rate}, ...]
--- ARGV[6] = name of the flow making this request
+-- ARGV[4] = JSON array of flows: [{name, weight, priority, capacity, rate}, ...]
+-- ARGV[5] = name of the flow making this request
 --
 -- Each flow has its own bucket sized as a percentage (weight) of the global
 -- capacity/rate. A request is allowed either from the flow's own bucket
@@ -20,9 +22,8 @@
 local now = tonumber(ARGV[1])
 local globalCapacity = tonumber(ARGV[2])
 local globalRate = tonumber(ARGV[3]) / 1000 -- tokens per ms
-local keyPrefix = ARGV[4]
-local flows = cjson.decode(ARGV[5])
-local requestFlow = ARGV[6]
+local flows = cjson.decode(ARGV[4])
+local requestFlow = ARGV[5]
 
 local function refill(key, capacity, ratePerMs)
   local data = redis.call("HMGET", key, "tokens", "last")
@@ -49,7 +50,7 @@ local flowByName = {}
 for i = 1, #flows do
   local f = flows[i]
   flowByName[f.name] = f
-  flowTokens[f.name] = refill(keyPrefix .. ":flow:" .. f.name, f.capacity, f.rate / 1000)
+  flowTokens[f.name] = refill(KEYS[i + 1], f.capacity, f.rate / 1000)
 end
 
 local current = flowByName[requestFlow]
@@ -102,8 +103,8 @@ redis.call("EXPIRE", KEYS[1], 60)
 -- Persist all flow bucket states
 for i = 1, #flows do
   local f = flows[i]
-  redis.call("HSET", keyPrefix .. ":flow:" .. f.name, "tokens", flowTokens[f.name], "last", now)
-  redis.call("EXPIRE", keyPrefix .. ":flow:" .. f.name, 60)
+  redis.call("HSET", KEYS[i + 1], "tokens", flowTokens[f.name], "last", now)
+  redis.call("EXPIRE", KEYS[i + 1], 60)
 end
 
 -- retryAfter is expressed in milliseconds

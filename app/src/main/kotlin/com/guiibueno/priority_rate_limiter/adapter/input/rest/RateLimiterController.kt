@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/v1/rate-limiter")
 class RateLimiterController(
-    //@Qualifier("defaultRateLimit")
     @Qualifier("priorityRateLimit")
     private val rateLimitPort: RateLimitPort,
 ) {
